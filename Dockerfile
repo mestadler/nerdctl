@@ -58,6 +58,12 @@ FROM --platform=$BUILDPLATFORM tonistiigi/xx:1.9.0@sha256:c64defb9ed5a91eacb37f9
 FROM --platform=$BUILDPLATFORM golang:${GO_VERSION}-trixie AS build-base
 COPY --from=xx / /
 ENV DEBIAN_FRONTEND=noninteractive
+ARG APT_SNAPSHOT
+RUN if [ -n "${APT_SNAPSHOT}" ]; then \
+    printf 'deb [check-valid-until=no] https://snapshot.debian.org/archive/debian/%s trixie main\n' "${APT_SNAPSHOT}" > /etc/apt/sources.list && \
+    printf 'deb [check-valid-until=no] https://snapshot.debian.org/archive/debian-security/%s trixie-security main\n' "${APT_SNAPSHOT}" >> /etc/apt/sources.list && \
+    printf 'deb [check-valid-until=no] https://snapshot.debian.org/archive/debian/%s trixie-updates main\n' "${APT_SNAPSHOT}" >> /etc/apt/sources.list; \
+  fi
 RUN apt-get update -qq && apt-get install -qq --no-install-recommends \
   make \
   git \
